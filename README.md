@@ -26,7 +26,7 @@
 
 ```yaml
 dependencies:
-  chinese_lunar_almanac: ^0.1.4
+  chinese_lunar_almanac: ^0.1.6
 ```
 
 ```dart

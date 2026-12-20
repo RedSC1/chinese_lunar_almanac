@@ -1,3 +1,12 @@
+## 0.1.6
+
+- Correct the rules for 天愿, 大耗, 小耗 and 九空 to match cnlunar 0.2.5.
+  This can change the daily lists of auspicious and inauspicious activities.
+- Update the precomputed lookup grid and add regression tests covering all
+  720 month-branch and day-pillar combinations.
+- Credit OPN48 and document the MIT-licensed cnlunar revision used for the port.
+  The `sxwnl_spa_dart` dependency remains at `^0.18.4`.
+
 ## 0.1.5
 
 - Apply `dart format` across the package and remove an unnecessary
