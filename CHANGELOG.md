@@ -1,4 +1,4 @@
-## 0.2.0 (unreleased)
+## 0.2.0
 
 - Update `sxwnl_spa_dart` to `>=1.0.2 <1.1.0` while keeping the almanac API.
   Use `chinese_lunar_almanac ^0.1.6` for projects on `sxwnl_spa_dart 0.18.x`.
