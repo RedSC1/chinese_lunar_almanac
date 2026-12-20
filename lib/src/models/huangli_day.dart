@@ -184,30 +184,25 @@ class HuangliDay {
     AstroDateTime? localSolarTermTime;
     int? localSolarTermIndex;
 
-    {
-      final tzOffsetMinutes = ((8 - timePack.timezone) * 60).round();
-      // 用户本地今天 00:00 (北京时间)
-      final localMidnightBj = AstroDateTime(
-        clockTime.year,
-        clockTime.month,
-        clockTime.day,
-      ).add(Duration(minutes: tzOffsetMinutes));
-      // 用户本地明天 00:00 (北京时间)
-      final localNextMidnightBj = localMidnightBj.add(
-        const Duration(hours: 24),
-      );
+    // 寿星按北京时间的钟表字段查节气，时刻比较则按时区换算。
+    // 用同一个当地午夜划分今天和明天，保留非整小时时区。
+    final midnightBj = AstroDateTime(
+      clockTime.year,
+      clockTime.month,
+      clockTime.day,
+    ).withTimeZone(timePack.timezone).toTimeZone(8);
+    final tomorrowBj = midnightBj.add(const Duration(days: 1));
 
-      final nearestTerm = getNextJieQi(localMidnightBj);
-      if (nearestTerm != null &&
-          !nearestTerm.dateTime.isBefore(localMidnightBj) &&
-          nearestTerm.dateTime.isBefore(localNextMidnightBj)) {
-        localSolarTerm = nearestTerm.name;
-        localSolarTermIndex = nearestTerm.index;
-        // 转回用户当地钟表时间
-        localSolarTermTime = nearestTerm.dateTime.subtract(
-          Duration(minutes: tzOffsetMinutes),
-        );
-      }
+    // getNextJieQi 会将相差一秒以内的交节视为已发生。
+    // 从午夜前两秒开始查，再按左闭右开区间归日，以免漏掉零点交节。
+    // 相邻节气间隔远大于两天，今天和明天可以共用一次查询。
+    final term = getNextJieQi(midnightBj.subtract(const Duration(seconds: 2)));
+    if (term != null &&
+        !term.dateTime.isBefore(midnightBj) &&
+        term.dateTime.isBefore(tomorrowBj)) {
+      localSolarTerm = term.name;
+      localSolarTermIndex = term.index;
+      localSolarTermTime = term.dateTime.toTimeZone(timePack.timezone);
     }
 
     // 确定月柱索引 (termIndex)
@@ -271,39 +266,15 @@ class HuangliDay {
     // 8. 四绝四离 (时区感知) & 下一个节气索引 (用于宜忌)
     //    定义：重大节气（立春、立夏等）的前一天。
     //    逻辑：判断节气的精确时刻是否落在用户本地日历的“明天”范围内。
-    bool isSiJue = false;
-    bool isSiLi = false;
-    final int nextSolarTermIndex;
-    {
-      final tzOffsetHours = 8 - timePack.timezone;
-      // 用户本地今天 24:00 (即明天 00:00) → 转成北京时间
-      final localTomorrowBj = AstroDateTime(
-        clockTime.year,
-        clockTime.month,
-        clockTime.day,
-      ).add(Duration(hours: tzOffsetHours.round() + 24));
-      // 用户本地后天 00:00 → 转成北京时间
-      final localNextNextMidnightBj = localTomorrowBj.add(
-        const Duration(hours: 24),
-      );
-
-      // 1. 查找紧跟在“今天”之后的节气 (用于宜忌计算中的“距离下个节气还有几天”)
-      final upcomingTerm = getNextJieQi(bjClt)!;
-      nextSolarTermIndex = upcomingTerm.index;
-
-      // 2. 特判“明天”是否有交节 (用于判定今天是否为四绝、四离)
-      final termForTomorrow = getNextJieQi(localTomorrowBj);
-      if (termForTomorrow != null &&
-          !termForTomorrow.dateTime.isBefore(localTomorrowBj) &&
-          termForTomorrow.dateTime.isBefore(localNextNextMidnightBj)) {
-        final idx = termForTomorrow.index;
-        if (idx == 2 || idx == 8 || idx == 14 || idx == 20) {
-          isSiJue = true;
-        } else if (idx == 5 || idx == 11 || idx == 17 || idx == 23) {
-          isSiLi = true;
-        }
-      }
-    }
+    final nextSolarTermIndex = getNextJieQi(bjClt)!.index;
+    final tomorrowTermIndex =
+        term != null &&
+            !term.dateTime.isBefore(tomorrowBj) &&
+            term.dateTime.isBefore(tomorrowBj.add(const Duration(days: 1)))
+        ? term.index
+        : null;
+    final isSiJue = const {2, 8, 14, 20}.contains(tomorrowTermIndex);
+    final isSiLi = const {5, 11, 17, 23}.contains(tomorrowTermIndex);
 
     return HuangliDay._(
       solarDate: clockTime,

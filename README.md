@@ -22,11 +22,17 @@
 - 神煞与宜忌推算
 - 按月 / 按年批量生成黄历
 
+## 版本兼容性
+
+`0.2.0` 沿用 `0.1.x` 的黄历 API，依赖 `sxwnl_spa_dart >=1.0.2 <1.1.0`。如果项目直接依赖寿星库，请同步更新版本约束。需要保留寿星 `0.18.x` 的项目可使用 `chinese_lunar_almanac: ^0.1.6`。
+
+`0.2.0` 的 `solarTermTime` 带有当地时区和小数秒。与旧版比对时，请将完整时刻四舍五入到秒，注意分、时和日期进位。
+
 ## 快速开始
 
 ```yaml
 dependencies:
-  chinese_lunar_almanac: ^0.1.6
+  chinese_lunar_almanac: ^0.2.0
 ```
 
 ```dart

@@ -1,3 +1,13 @@
+## 0.2.0 (unreleased)
+
+- Update `sxwnl_spa_dart` to `>=1.0.2 <1.1.0` while keeping the almanac API.
+  Use `chinese_lunar_almanac ^0.1.6` for projects on `sxwnl_spa_dart 0.18.x`.
+- Compare solar terms and local midnight boundaries in the same time zone.
+  Return `solarTermTime` in the requested zone with fractional seconds.
+  Round the full timestamp when comparing with older whole-second output.
+- When upgrading from 0.18.x, note that `AstroDateTime` equality and hashing
+  now use the instant in time, including across different time zones.
+
 ## 0.1.6
 
 - Correct the rules for 天愿, 大耗, 小耗 and 九空 to match cnlunar 0.2.5.
