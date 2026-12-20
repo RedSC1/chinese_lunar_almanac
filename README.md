@@ -149,9 +149,11 @@ final year = HuangliYear.from(year: 2026);
 
 ## 致谢
 
-- 节日数据、每日神煞与宜忌裁决规则移植自开源项目 [cnlunar](https://github.com/OPN48/cnlunar)（Python），在此基础上进行了 Dart 重写与部分修正。
+- 节日数据、每日神煞与宜忌裁决规则移植自 [cnlunar](https://github.com/OPN48/cnlunar)（Python），在此基础上进行了 Dart 重写与部分修正。
 - 天文历算内核基于 [寿星万年历](https://github.com/sxwnl/sxwnl)。
 
 ## 许可证
 
-MIT
+本项目采用 [MIT 许可证](LICENSE)。
+
+本项目移植和同步 cnlunar 规则时，以其最后一个采用标准 MIT 许可证的提交 [`3f674fe0f458b480c79eaaf5464f43f4bc815a91`](https://github.com/OPN48/cnlunar/commit/3f674fe0f458b480c79eaaf5464f43f4bc815a91)（0.2.5）为基准。上游版权声明及许可条款见[该提交的 LICENSE](https://github.com/OPN48/cnlunar/blob/3f674fe0f458b480c79eaaf5464f43f4bc815a91/LICENSE)。
