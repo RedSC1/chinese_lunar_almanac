@@ -1,3 +1,11 @@
+## 0.2.1
+
+- Fix solar nine-star year and month boards between New Year’s Day and
+  Start of Spring (立春). Both boards now use the same solar year.
+- Prevent the historical solar year from moving backwards at the winter
+  solstice. Respect the configured day boundary and exact solar term times.
+- Add regression tests for solar and lunar boundaries, including late Zi hour.
+
 ## 0.2.0
 
 - Update `sxwnl_spa_dart` to `>=1.0.2 <1.1.0` while keeping the almanac API.
@@ -7,6 +15,14 @@
   Round the full timestamp when comparing with older whole-second output.
 - When upgrading from 0.18.x, note that `AstroDateTime` equality and hashing
   now use the instant in time, including across different time zones.
+
+## 0.1.7
+
+- Fix solar nine-star year and month boards between New Year’s Day and
+  Start of Spring (立春). Both boards now use the same solar year.
+- Prevent the historical solar year from moving backwards at the winter
+  solstice. Respect the configured day boundary and exact solar term times.
+- Add regression tests for solar and lunar boundaries, including late Zi hour.
 
 ## 0.1.6
 

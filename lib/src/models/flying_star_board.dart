@@ -109,79 +109,40 @@ class NineStarBoard {
     return stars.cast<FlyingStar>();
   }
 
-  int _getSolarYear(AstroDateTime time) {
-    AstroDateTime fixedAstroTime = time;
-    if (ratHourMode == RatHourMode.noSplit && time.hour >= 23) {
-      fixedAstroTime = time.add(const Duration(hours: 1));
-    }
-    double lc;
-    // 如果是精确模式，用绝对时间；否则对齐到修正后那一天的午夜
-    double t = exactJieQiTime
-        ? time.toJ2000()
-        : (fixedAstroTime.toJ2000() + 0.5).floorToDouble();
-
-    if (!useHistoricalSolarTerms) {
-      // 现代模式：找这一年的立春
-      lc = getSpecificJieQi(fixedAstroTime.year - 1, 21);
-    } else {
-      // 历史模式
-      final tb = SSQ().calcY(t);
-      lc = tb.zq[3];
-    }
-
-    if (!exactJieQiTime || useHistoricalSolarTerms) {
-      lc = (lc + 0.5).floorToDouble();
-    }
-
-    // 完美闭环：判断是否过立春，返回修正后的年份
-    return t >= lc ? fixedAstroTime.year : fixedAstroTime.year - 1;
-  }
-
-  int _getSolarMonthIdx(AstroDateTime time) {
-    int termIndex = 0;
-
-    // 全局统一的时间修正（提到最前面）
-    AstroDateTime fixedAstroTime = time;
-    if (ratHourMode == RatHourMode.noSplit && time.hour >= 23) {
-      fixedAstroTime = time.add(const Duration(hours: 1));
-    }
+  /// 年盘和月盘共用交节边界，避免立春附近年支与月支分属两年。
+  ({int year, int monthBranch}) _solarPeriod(AstroDateTime time) {
+    final jd = time.toJ2000();
+    final offset = ratHourMode == RatHourMode.noSplit ? 1 / 24 : 0.0;
+    final day = (jd + 0.5 + offset).floor();
 
     if (useHistoricalSolarTerms) {
-      // ---------------- 【历史分支】 ----------------
-      final double fixedTime = (fixedAstroTime.toJ2000() + 0.5).floorToDouble();
-      final tb = SSQ().calcY(fixedTime);
-      List<double> jqtb = List.generate(
-        25,
-        (index) => (tb.zq[index] + 0.5).floorToDouble(),
-      );
-
-      for (int i = 0; i < 24; i++) {
-        if (jqtb[i] <= fixedTime && jqtb[i + 1] > fixedTime) {
-          termIndex = (i - 1 + 24) % 24;
-          break;
-        }
+      // 气朔表从冬至起算。冬至后 zq[3] 已是来年立春，不能用查询年份减一。
+      final terms = SSQ().calcY(day.toDouble()).zq;
+      final spring = terms[3];
+      final year = AstroDateTime.fromJ2000(spring).year;
+      // 冬至所在的子月为 0，从小寒起每隔两个节气换月。
+      var month = 0;
+      for (var i = 1; i < 24 && terms[i] <= day; i += 2) {
+        month++;
       }
-
-      if (termIndex % 2 != 0) {
-        termIndex = (termIndex - 1 + 24) % 24;
-      }
-    } else {
-      // ---------------- 【现代分支】 ----------------
-      if (exactJieQiTime) {
-        final JieQiResult jq = getPrevJie(time)!; // 精确模式依然用真实物理时间
-        termIndex = jq.index;
-      } else {
-        double r = ratHourMode != RatHourMode.noSplit ? 0 : 1 / 24;
-        // 这里的 fixedAstroTime 已经是最准的了
-        final double fixedJDTime =
-            (fixedAstroTime.toJ2000() + 0.5).floorToDouble() + 0.5 - r - 1e-10;
-        final JieQiResult jq = getPrevJieFromJd(fixedJDTime)!;
-        termIndex = jq.index;
-      }
+      return (year: day < spring ? year - 1 : year, monthBranch: month % 12);
     }
 
-    // 子=0, 丑=1, 寅=2
-    return (termIndex ~/ 2 + 1) % 12;
+    // 整日模式取下一日界之前的最后一个节，精确模式包含交节瞬间。
+    final end = day + 0.5 - offset;
+    final cutoff = exactJieQiTime ? jd : end;
+    var jie = getPrevJieFromJd(cutoff)!;
+    // 寿星查节有一秒容差，精确模式下还需按返回的时刻核对。
+    final at = jie.dateTime.toJ2000();
+    if (exactJieQiTime ? at > cutoff : at >= cutoff) {
+      jie = getPrevJieFromJd(cutoff - 2 / 86400)!;
+    }
+
+    // 小寒（索引 0）是公历年内唯一仍属上一节气年的节。
+    return (
+      year: jie.dateTime.year - (jie.index == 0 ? 1 : 0),
+      monthBranch: (jie.index ~/ 2 + 1) % 12,
+    );
   }
 
   int _getLunarYear(AstroDateTime time) {
@@ -192,7 +153,7 @@ class NineStarBoard {
     if (boundary == Boundary.solar) {
       return FlyingStarBoard(
         createNineStarBoard(
-          SanYuanJiuYunCalc.getYearStar(_getSolarYear(time)).index,
+          SanYuanJiuYunCalc.getYearStar(_solarPeriod(time).year).index,
           true,
         ),
       );
@@ -207,13 +168,18 @@ class NineStarBoard {
   }
 
   FlyingStarBoard getMonthBoard(AstroDateTime time) {
-    final year = boundary == Boundary.solar
-        ? _getSolarYear(time)
-        : _getLunarYear(time);
-    final yearIdx = ((year - 1984) % 12 + 12) % 12;
-    final branchIdx = boundary == Boundary.solar
-        ? _getSolarMonthIdx(time)
-        : (LunarDate.fromSolar(time, ratHourMode: ratHourMode).month + 1) % 12;
+    final int year;
+    final int branchIdx;
+    if (boundary == Boundary.solar) {
+      final period = _solarPeriod(time);
+      year = period.year;
+      branchIdx = period.monthBranch;
+    } else {
+      final lunar = LunarDate.fromSolar(time, ratHourMode: ratHourMode);
+      year = lunar.lunarYear;
+      branchIdx = (lunar.month + 1) % 12;
+    }
+    final yearIdx = (year - 1984) % 12;
     final starIdx = SanYuanJiuYunCalc.getMonthStar(
       DiZhi.values[yearIdx],
       DiZhi.values[branchIdx],
@@ -263,7 +229,7 @@ class NineStarBoard {
 
   FlyingStarBoard getEarthPlate(AstroDateTime time) {
     int year = boundary == Boundary.solar
-        ? _getSolarYear(time)
+        ? _solarPeriod(time).year
         : _getLunarYear(time);
     int firstIdx = SanYuanJiuYunCalc.getJiuYun(year).index;
     return FlyingStarBoard(createNineStarBoard(firstIdx, true));
