@@ -26,7 +26,7 @@
 
 ```yaml
 dependencies:
-  chinese_lunar_almanac: ^0.1.6
+  chinese_lunar_almanac: ^0.1.7
 ```
 
 ```dart
@@ -124,6 +124,8 @@ final year = HuangliYear.from(year: 2026);
 | `exactJieQiTime` | `false` | 是否使用精确节令时刻判断月柱切换 |
 
 ## 九宫飞星配置
+
+从 `0.1.7` 起，节气模式的年盘和月盘共用立春年界。小寒只换月，立春同时换年、换月。整日模式按子时配置确定日界，现代精确模式按实际交节时刻换盘。历史节气模式按日判定，农历模式仍以春节换年。
 
 | 参数 | 默认值 | 说明 |
 |------|--------|------|

@@ -1,3 +1,11 @@
+## 0.1.7
+
+- Fix solar nine-star year and month boards between New Year’s Day and
+  Start of Spring (立春). Both boards now use the same solar year.
+- Prevent the historical solar year from moving backwards at the winter
+  solstice. Respect the configured day boundary and exact solar term times.
+- Add regression tests for solar and lunar boundaries, including late Zi hour.
+
 ## 0.1.6
 
 - Correct the rules for 天愿, 大耗, 小耗 and 九空 to match cnlunar 0.2.5.
