@@ -5,6 +5,7 @@ import '../utils/time_utils.dart';
 import 'package:sxwnl_spa_dart/sxwnl_spa_dart.dart';
 import 'package:sxwnl_spa_dart/sxwnl_spa_dart.dart' as sxwnl;
 
+import 'china_holiday.dart';
 import 'compass_direction.dart';
 import 'flying_star_board.dart';
 import 'huangli_hour.dart';
@@ -50,6 +51,32 @@ class HuangliDay {
   // 【三】节日与纪念日 (Festivals)
   // ==========================================
   final List<String> festivals;
+
+  /// 中国大陆放假安排，按展示日期查询，超出数据范围为 null。
+  late final ChinaHoliday? holidaySchedule = ChinaHoliday.lookup(
+    solarDate.year,
+    solarDate.month,
+    solarDate.day,
+  );
+
+  /// 自然周末，即使放假或补班也为 true。
+  bool get isWeekend =>
+      weekday == DateTime.saturday || weekday == DateTime.sunday;
+
+  /// 放假安排明确列出的休息日，不包含未列出的普通周末。
+  bool? get isHoliday => holidaySchedule?.isHoliday;
+
+  /// 安排上班的周末。
+  bool? get isMakeupWorkday => holidaySchedule?.isMakeupWorkday;
+
+  /// 标准双休制下的工作日，含补班。
+  bool? get isWorkday => holidaySchedule?.isWorkday;
+
+  /// 实际休息日，含未补班的普通周末。
+  bool? get isRestDay => holidaySchedule?.isRestDay;
+
+  /// 假期或对应补班的名称，未列出或无数据时为 null。
+  String? get holidayName => holidaySchedule?.holidayName;
 
   // ==========================================
   // 【四】领域私有状态 (延迟计算专用锚点数据)

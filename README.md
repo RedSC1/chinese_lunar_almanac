@@ -78,6 +78,23 @@ print(year.totalDays);            // 365
 print(year.solarTermsInYear);     // 24 节气
 ```
 
+### 中国大陆放假与补班
+
+按黄历显示的公历日期查询，23 点换日规则不影响放假安排。`day.festivals` 仍是节日与纪念日列表。以下属性按标准双休制计算。
+
+| 2026 年 | isWeekend | isHoliday | isMakeupWorkday | isWorkday | isRestDay | holidayName |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 月 3 日（周六） | true | true | false | false | true | 元旦 |
+| 1 月 4 日（周日） | true | false | true | true | false | 元旦 |
+| 1 月 5 日（周一） | false | false | false | true | false | null |
+| 1 月 10 日（周六） | true | false | false | false | true | null |
+
+`isHoliday` 仅表示放假安排中明确列出的休息日，不能据此判断加班工资。与假期连休但未列入数据的周末按普通周末处理。补班日保留对应假期名称。
+
+也可用 `ChinaHoliday.lookup(2026, 1, 3)` 单独查询。数据覆盖 2006-12-30 至 2027-12-31，含 2007 年元旦的跨年补班。超出范围时，`day.isWeekend` 仍可用，`lookup`、`day.holidaySchedule` 及其余放假属性返回 `null`。
+
+数据来自 [holiday-cn](https://github.com/NateScarlet/holiday-cn)（© 2019 NateScarlet，MIT）。运行时离线读取位图。运行 `python3 tool/generate_holidays.py` 可从固定提交重新生成，追加 `--check` 校验一致性，或用 `--source 本地仓库路径` 离线生成。更新年份时同步调整脚本的 `REV`、覆盖范围与回归用例。
+
 ### 九宫飞星
 
 ```dart
