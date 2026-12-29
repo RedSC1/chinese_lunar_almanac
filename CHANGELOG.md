@@ -1,3 +1,11 @@
+## 0.2.2
+
+- Add offline mainland China holiday and workday schedules from holiday-cn
+  for 2006-12-30 through 2027-12-31 via `ChinaHoliday.lookup` and `HuangliDay`.
+- Distinguish weekends, scheduled holidays, makeup workdays and rest days.
+  Outside the data range, schedule fields return null and weekdays remain available.
+- Include the bitset generator, MIT attribution and regression tests.
+
 ## 0.2.1
 
 - Fix solar nine-star year and month boards between New Year’s Day and
